@@ -2,9 +2,10 @@
   "use strict";
 
   const navId = "jira-ui-comments-nav";
-  const panelSelector = '#issue-activity-feed-tabpanel[aria-labelledby="issue-activity-feed-tabpanel-tab-Comments"]';
-  const columnSelector = '[data-testid="issue.views.issue-details.issue-layout.right-most-column"]';
-  const itemSelector = '[data-testid="issue.activity.comments-list"] > ul > li';
+  const columnSelector = [
+    '[data-testid="work-item-layout.sidebar-section"]',
+    '[data-testid="issue.views.issue-details.issue-layout.right-most-column"]',
+  ].join(", ");
   const titleCache = new WeakMap();
   let timer;
   let signature = "";
@@ -78,7 +79,7 @@
   function update() {
     timer = undefined;
     const column = document.querySelector(columnSelector);
-    const panel = document.querySelector(panelSelector);
+    const panel = document.querySelector(jiraCommentPanelSelector);
     const destination = panel && placement(panel, column);
     if (!destination) {
       nav?.remove();
@@ -87,9 +88,8 @@
       return;
     }
 
-    const entries = Array.from(panel.querySelectorAll(itemSelector)).flatMap(item => {
-      const target = item.querySelector('[data-testid^="comment-base-item-"]');
-      const body = target?.querySelector(".ak-renderer-document");
+    const entries = Array.from(panel.querySelectorAll(jiraCommentSelector)).flatMap(target => {
+      const body = target.querySelector(".ak-renderer-document");
       if (!body) return [];
       const id = target.getAttribute("data-testid").slice("comment-base-item-".length);
       const anchor = target.id || `jira-ui-comment-${id}`;
